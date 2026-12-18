@@ -1,0 +1,27 @@
+﻿# .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Node / React
+**/node_modules/
+**/dist/
+
+# Seguranca e configuracoes locais
+**/DataProtection-Keys/
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+
+# Configuracoes locais do backend
+**/appsettings.json
+
+# Variaveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Arquivos de publicacao e compilacao
+publicacao-teste/

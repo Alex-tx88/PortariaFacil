@@ -1,0 +1,169 @@
+
+using Dapper;
+using PortariaFacil.API.Data;
+
+namespace PortariaFacil.API.Repositories;
+
+public class UnidadeRepository
+{
+    private readonly DatabaseConnection _database;
+
+    public UnidadeRepository(DatabaseConnection database)
+    {
+        _database = database;
+    }
+
+    public async Task<IEnumerable<Unidade>> ListarAsync()
+    {
+        await using var connection = _database.CreateConnection();
+
+        return await connection.QueryAsync<Unidade>(
+            """
+            SELECT
+                id AS Id,
+                identificacao AS Identificacao,
+                bloco AS Bloco,
+                ativa AS Ativa,
+                criado_em AS CriadoEm
+            FROM unidades
+            ORDER BY identificacao;
+            """
+        );
+    }
+
+    public async Task<IEnumerable<Unidade>> ListarAtivasAsync()
+    {
+        await using var connection = _database.CreateConnection();
+
+        return await connection.QueryAsync<Unidade>(
+            """
+            SELECT
+                id AS Id,
+                identificacao AS Identificacao,
+                bloco AS Bloco,
+                ativa AS Ativa,
+                criado_em AS CriadoEm
+            FROM unidades
+            WHERE ativa = TRUE
+            ORDER BY identificacao;
+            """
+        );
+    }
+
+    public async Task<Unidade?> BuscarPorIdAsync(int id)
+    {
+        await using var connection = _database.CreateConnection();
+
+        return await connection.QuerySingleOrDefaultAsync<Unidade>(
+            """
+            SELECT
+                id AS Id,
+                identificacao AS Identificacao,
+                bloco AS Bloco,
+                ativa AS Ativa,
+                criado_em AS CriadoEm
+            FROM unidades
+            WHERE id = @Id;
+            """,
+            new { Id = id }
+        );
+    }
+
+    public async Task<int> CriarAsync(string identificacao, string? bloco)
+    {
+        await using var connection = _database.CreateConnection();
+
+        await connection.ExecuteAsync(
+            """
+            INSERT INTO unidades (identificacao, bloco)
+            VALUES (@Identificacao, @Bloco);
+            """,
+            new
+            {
+                Identificacao = identificacao,
+                Bloco = bloco
+            }
+        );
+
+        return await connection.ExecuteScalarAsync<int>(
+            """
+            SELECT id
+            FROM unidades
+            WHERE identificacao = @Identificacao;
+            """,
+            new { Identificacao = identificacao }
+        );
+    }
+
+    public async Task<bool> AtualizarAsync(
+        int id,
+        string identificacao,
+        string? bloco,
+        bool ativa)
+    {
+        await using var connection = _database.CreateConnection();
+
+        var linhas = await connection.ExecuteAsync(
+            """
+            UPDATE unidades
+            SET identificacao = @Identificacao,
+                bloco = @Bloco,
+                ativa = @Ativa
+            WHERE id = @Id;
+            """,
+            new
+            {
+                Id = id,
+                Identificacao = identificacao,
+                Bloco = bloco,
+                Ativa = ativa
+            }
+        );
+
+        return linhas > 0;
+    }
+
+    public async Task<IEnumerable<MoradorResumo>> ListarMoradoresAsync()
+    {
+        await using var connection = _database.CreateConnection();
+
+        return await connection.QueryAsync<MoradorResumo>(
+            """
+            SELECT
+                u.id AS Id,
+                u.nome AS Nome,
+                u.email AS Email,
+                u.telefone AS Telefone,
+                u.ativo AS Ativo,
+                un.id AS UnidadeId,
+                un.identificacao AS Unidade,
+                un.bloco AS Bloco
+            FROM usuarios u
+            LEFT JOIN unidades un ON un.id = u.unidade_id
+            WHERE u.perfil = 'Morador'
+            ORDER BY un.identificacao, u.nome;
+            """
+        );
+    }
+}
+
+public class Unidade
+{
+    public int Id { get; set; }
+    public string Identificacao { get; set; } = string.Empty;
+    public string? Bloco { get; set; }
+    public bool Ativa { get; set; }
+    public DateTime CriadoEm { get; set; }
+}
+
+public class MoradorResumo
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? Telefone { get; set; }
+    public bool Ativo { get; set; }
+    public int? UnidadeId { get; set; }
+    public string? Unidade { get; set; }
+    public string? Bloco { get; set; }
+}
