@@ -22,6 +22,7 @@ const menus = {
     { label: 'Visão geral', path: '/sindico', icon: LayoutDashboard },
     { label: 'Unidades', path: '/sindico/unidades', icon: Building2 },
     { label: 'Moradores', path: '/sindico/moradores', icon: Users },
+    { label: 'Funcionários', path: '/sindico/funcionarios', icon: UserRound },
     { label: 'Avisos', path: '/sindico/avisos', icon: Megaphone },
     { label: 'Encomendas', path: '/sindico/encomendas', icon: Package },
     { label: 'Visitantes', path: '/sindico/visitantes', icon: UserRound },

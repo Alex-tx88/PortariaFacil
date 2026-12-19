@@ -13,6 +13,7 @@ const cadastroInicial = {
   senha: '',
   perfil: 'Morador',
   unidadeId: '',
+  codigoAcesso: '',
   aceitouPoliticaPrivacidade: false,
 }
 
@@ -106,6 +107,7 @@ export default function Login() {
         telefone: cadastro.telefone.trim() || null,
         unidadeId: cadastro.perfil === 'Morador' ? Number(cadastro.unidadeId) : null,
         aceitouPoliticaPrivacidade: true,
+        codigoAcesso: cadastro.codigoAcesso || null,
       })
 
       const resultado = await login(
@@ -383,21 +385,17 @@ export default function Login() {
                 maxLength={20}
               />
 
-              <label htmlFor="cad-perfil">Tipo de conta</label>
-
-              <select
-                id="cad-perfil"
-                value={cadastro.perfil}
-                onChange={(e) => setCadastro({
-                  ...cadastro,
-                  perfil: e.target.value,
-                  unidadeId: e.target.value === 'Morador' ? cadastro.unidadeId : '',
-                })}
-              >
+              <label htmlFor="cad-perfil">Tipo de acesso</label>
+              <select id="cad-perfil" value={cadastro.perfil} onChange={(e) => setCadastro({ ...cadastro, perfil: e.target.value, unidadeId: e.target.value === 'Morador' ? cadastro.unidadeId : '', codigoAcesso: '' })}>
                 <option value="Morador">Morador</option>
-                <option value="Portaria">Portaria</option>
+                <option value="Funcionario">Funcionário da portaria</option>
                 <option value="Sindico">Síndico (primeiro acesso)</option>
               </select>
+              {cadastro.perfil === 'Sindico' && <>
+                <label htmlFor="cad-codigo">Código de configuração inicial</label>
+                <input id="cad-codigo" type="password" autoComplete="off" value={cadastro.codigoAcesso} onChange={(e) => setCadastro({ ...cadastro, codigoAcesso: e.target.value })} required />
+                <p className="login-description">O primeiro acesso de síndico exige o código bootstrap configurado pelo administrador do sistema.</p>
+              </>}
 
               {cadastro.perfil === 'Morador' && (
                 <>
@@ -476,10 +474,6 @@ export default function Login() {
                   </button>.
                 </label>
               </div>
-
-              <p className="login-description">
-                O cadastro de Síndico só é permitido quando ainda não existe um administrador.
-              </p>
 
               {erro && (
                 <div className="login-error" role="alert">

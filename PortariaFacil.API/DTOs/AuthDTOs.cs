@@ -12,36 +12,6 @@ public class LoginRequest
     public string Senha { get; set; } = string.Empty;
 }
 
-public class SetupAdminRequest
-{
-    [Required, MinLength(3), MaxLength(120)]
-    public string Nome { get; set; } = string.Empty;
-
-    [Required, EmailAddress]
-    public string Email { get; set; } = string.Empty;
-
-    [Required, MinLength(8)]
-    public string Senha { get; set; } = string.Empty;
-}
-
-public class CriarMoradorRequest
-{
-    [Required, MinLength(3), MaxLength(120)]
-    public string Nome { get; set; } = string.Empty;
-
-    [Required, EmailAddress]
-    public string Email { get; set; } = string.Empty;
-
-    [MaxLength(20)]
-    public string? Telefone { get; set; }
-
-    [Required, MinLength(8)]
-    public string Senha { get; set; } = string.Empty;
-
-    [Range(1, int.MaxValue)]
-    public int UnidadeId { get; set; }
-}
-
 public class CadastroRequest
 {
     [Required, MinLength(3), MaxLength(120)]
@@ -58,6 +28,9 @@ public class CadastroRequest
 
     [Required]
     public string Perfil { get; set; } = string.Empty;
+
+    [MaxLength(200)]
+    public string? CodigoAcesso { get; set; }
 
     [Range(1, int.MaxValue)]
     public int? UnidadeId { get; set; }

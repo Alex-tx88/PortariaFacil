@@ -98,7 +98,13 @@ public class AvisoRepository
             new { Id = id, Titulo = titulo, Mensagem = mensagem, Ativo = ativo }
         );
 
-        return linhas > 0;
+        if (linhas > 0)
+            return true;
+
+        return await connection.ExecuteScalarAsync<bool>(
+            "SELECT EXISTS(SELECT 1 FROM avisos WHERE id = @Id);",
+            new { Id = id }
+        );
     }
 
     public async Task<bool> DesativarAsync(int id)

@@ -55,4 +55,18 @@ public class UnidadeService
     {
         return _repository.ListarMoradoresAsync();
     }
+
+    public Task<IEnumerable<MoradorOperacionalResumo>> ListarMoradoresAtivosAsync()
+    {
+        return _repository.ListarMoradoresAtivosAsync();
+    }
+
+    public Task<bool> AtualizarMoradorAsync(int id, string nome, string? telefone, int unidadeId)
+    {
+        if (string.IsNullOrWhiteSpace(nome) || nome.Trim().Length < 3)
+            throw new ArgumentException("Informe um nome com pelo menos 3 caracteres.");
+        return _repository.AtualizarMoradorAsync(id, nome.Trim(), telefone?.Trim(), unidadeId);
+    }
+
+    public Task<bool> DefinirMoradorAtivoAsync(int id, bool ativo) => _repository.DefinirMoradorAtivoAsync(id, ativo);
 }

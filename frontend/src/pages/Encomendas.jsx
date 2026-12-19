@@ -61,7 +61,7 @@ export default function Encomendas() {
       if (ehOperador) {
         const [listaUnidades, listaMoradores] = await Promise.all([
           apiRequest('/unidades'),
-          apiRequest('/moradores'),
+          apiRequest('/moradores/ativos'),
         ])
         setUnidades(Array.isArray(listaUnidades) ? listaUnidades : [])
         setMoradores(Array.isArray(listaMoradores) ? listaMoradores : [])

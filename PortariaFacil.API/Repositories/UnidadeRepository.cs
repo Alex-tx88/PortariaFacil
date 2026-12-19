@@ -120,7 +120,13 @@ public class UnidadeRepository
             }
         );
 
-        return linhas > 0;
+        if (linhas > 0)
+            return true;
+
+        return await connection.ExecuteScalarAsync<bool>(
+            "SELECT EXISTS(SELECT 1 FROM unidades WHERE id = @Id);",
+            new { Id = id }
+        );
     }
 
     public async Task<IEnumerable<MoradorResumo>> ListarMoradoresAsync()
@@ -145,6 +151,46 @@ public class UnidadeRepository
             """
         );
     }
+
+    public async Task<IEnumerable<MoradorOperacionalResumo>> ListarMoradoresAtivosAsync()
+    {
+        await using var connection = _database.CreateConnection();
+
+        return await connection.QueryAsync<MoradorOperacionalResumo>("""
+            SELECT id AS Id, nome AS Nome, unidade_id AS UnidadeId
+            FROM usuarios
+            WHERE perfil = 'Morador' AND ativo = TRUE AND unidade_id IS NOT NULL
+            ORDER BY nome;
+            """);
+    }
+
+    public async Task<bool> AtualizarMoradorAsync(int id, string nome, string? telefone, int unidadeId)
+    {
+        await using var connection = _database.CreateConnection();
+        var linhas = await connection.ExecuteAsync("""
+            UPDATE usuarios SET nome = @Nome, telefone = @Telefone, unidade_id = @UnidadeId
+            WHERE id = @Id AND perfil = 'Morador'
+              AND EXISTS (SELECT 1 FROM unidades WHERE id = @UnidadeId AND ativa = TRUE);
+            """, new { Id = id, Nome = nome, Telefone = telefone, UnidadeId = unidadeId });
+
+        if (linhas > 0)
+            return true;
+
+        return await connection.ExecuteScalarAsync<bool>("""
+            SELECT EXISTS(
+                SELECT 1 FROM usuarios u
+                INNER JOIN unidades un ON un.id = @UnidadeId AND un.ativa = TRUE
+                WHERE u.id = @Id AND u.perfil = 'Morador'
+            );
+            """, new { Id = id, UnidadeId = unidadeId });
+    }
+
+    public async Task<bool> DefinirMoradorAtivoAsync(int id, bool ativo)
+    {
+        await using var connection = _database.CreateConnection();
+        return await connection.ExecuteAsync("UPDATE usuarios SET ativo = @Ativo WHERE id = @Id AND perfil = 'Morador';",
+            new { Id = id, Ativo = ativo }) > 0;
+    }
 }
 
 public class Unidade
@@ -166,4 +212,11 @@ public class MoradorResumo
     public int? UnidadeId { get; set; }
     public string? Unidade { get; set; }
     public string? Bloco { get; set; }
+}
+
+public sealed class MoradorOperacionalResumo
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = string.Empty;
+    public int UnidadeId { get; set; }
 }

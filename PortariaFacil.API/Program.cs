@@ -16,22 +16,25 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Serviços da aplicação
 builder.Services.AddControllers();
+var origensFrontend = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? (builder.Environment.IsDevelopment()
+        ? ["http://localhost:5173", "http://127.0.0.1:5173"]
+        : []);
 // Permite comunicação com o frontend React em desenvolvimento
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
     {
         policy
-            .WithOrigins(
-                "http://localhost:5173",
-                "http://127.0.0.1:5173"
-            )
+            .WithOrigins(origensFrontend)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<FuncionarioRepository>();
+builder.Services.AddScoped<FuncionarioService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<RecuperacaoSenhaService>();
 builder.Services.AddOpenApi();
@@ -43,10 +46,8 @@ builder.Services.AddScoped<AvisoService>();
 builder.Services.AddScoped<UnidadeService>();
 
 // Persistência das chaves do Data Protection
-var pastaChaves = Path.Combine(
-    builder.Environment.ContentRootPath,
-    "DataProtection-Keys"
-);
+var pastaChaves = builder.Configuration["DataProtection:KeysPath"]
+    ?? Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys");
 
 Directory.CreateDirectory(pastaChaves);
 
@@ -98,6 +99,23 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var idClaim = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                if (!int.TryParse(idClaim, out var usuarioId))
+                {
+                    context.Fail("Token sem identificador de usuario valido.");
+                    return;
+                }
+
+                var authRepository = context.HttpContext.RequestServices.GetRequiredService<AuthRepository>();
+                if (!await authRepository.UsuarioEstaAtivoAsync(usuarioId))
+                    context.Fail("Conta inativa.");
+            }
+        };
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,

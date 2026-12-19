@@ -37,17 +37,63 @@ public class AuthRepository
         );
     }
 
-    public async Task<int> ContarAdminsAsync()
+    public async Task<bool> UsuarioEstaAtivoAsync(int usuarioId)
     {
         await using var connection = _database.CreateConnection();
+        return await connection.ExecuteScalarAsync<bool>("""
+            SELECT EXISTS(SELECT 1 FROM usuarios WHERE id = @UsuarioId AND ativo = TRUE);
+            """, new { UsuarioId = usuarioId });
+    }
 
-        return await connection.ExecuteScalarAsync<int>(
-            """
-            SELECT COUNT(*)
-            FROM usuarios
-            WHERE perfil = 'PortariaSindico';
-            """
+    public async Task<int> CriarPrimeiroAdminAsync(
+        string nome,
+        string email,
+        string senhaHash,
+        string politicaVersao,
+        DateTime politicaAceitaEm)
+    {
+        const string lockName = "portariafacil_admin_bootstrap";
+        await using var connection = _database.CreateConnection();
+        await connection.OpenAsync();
+
+        var adquirido = await connection.ExecuteScalarAsync<int?>(
+            "SELECT GET_LOCK(@LockName, 10);",
+            new { LockName = lockName }
         );
+
+        if (adquirido != 1)
+            throw new InvalidOperationException("NÃ£o foi possÃ­vel iniciar a configuraÃ§Ã£o do SÃ­ndico. Tente novamente.");
+
+        try
+        {
+            var totalAdmins = await connection.ExecuteScalarAsync<int>("""
+                SELECT COUNT(*) FROM usuarios WHERE perfil = 'PortariaSindico';
+                """);
+
+            if (totalAdmins > 0)
+                throw new InvalidOperationException("O cadastro do sÃ­ndico inicial jÃ¡ foi realizado.");
+
+            return await connection.ExecuteScalarAsync<int>("""
+                INSERT INTO usuarios
+                    (nome, email, telefone, senha_hash, perfil, unidade_id,
+                     politica_privacidade_versao, politica_privacidade_aceita_em)
+                VALUES
+                    (@Nome, @Email, NULL, @SenhaHash, 'PortariaSindico', NULL,
+                     @PoliticaVersao, @PoliticaAceitaEm);
+
+                SELECT LAST_INSERT_ID();
+                """,
+                new { Nome = nome, Email = email, SenhaHash = senhaHash,
+                    PoliticaVersao = politicaVersao, PoliticaAceitaEm = politicaAceitaEm }
+            );
+        }
+        finally
+        {
+            await connection.ExecuteScalarAsync<int?>(
+                "SELECT RELEASE_LOCK(@LockName);",
+                new { LockName = lockName }
+            );
+        }
     }
 
     public async Task<bool> UnidadeExisteAsync(int unidadeId)

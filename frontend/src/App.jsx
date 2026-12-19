@@ -13,6 +13,7 @@ import Encomendas from './pages/Encomendas'
 import Reservas from './pages/Reservas'
 import Auditoria from './pages/Auditoria'
 import Privacidade from './pages/Privacidade'
+import Funcionarios from './pages/Funcionarios'
 
 
 function Inicio() {
@@ -76,6 +77,7 @@ function RotasProtegidas() {
           <Route index element={<Dashboard />} />
           <Route path="unidades" element={<Unidades />} />
           <Route path="moradores" element={<Moradores />} />
+          <Route path="funcionarios" element={<Funcionarios />} />
           <Route path="avisos" element={<Avisos />} />
           <Route path="encomendas" element={<Encomendas />} />
           <Route path="visitantes" element={<Visitantes />} />
