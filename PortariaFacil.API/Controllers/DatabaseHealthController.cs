@@ -10,47 +10,22 @@ namespace PortariaFacil.API.Controllers;
 public class DatabaseHealthController : ControllerBase
 {
     private readonly DatabaseConnection _database;
-    private readonly IWebHostEnvironment _environment;
 
-    public DatabaseHealthController(
-        DatabaseConnection database,
-        IWebHostEnvironment environment)
+    public DatabaseHealthController(DatabaseConnection database)
     {
         _database = database;
-        _environment = environment;
     }
 
     [HttpGet("database")]
     public async Task<IActionResult> CheckDatabase()
     {
-        // Este endpoint só pode ser utilizado no ambiente de desenvolvimento.
-        if (!_environment.IsDevelopment())
-            return NotFound();
-
         await using var connection = _database.CreateConnection();
 
-        var result = await connection.QuerySingleAsync<DatabaseInfo>(
-            """
-            SELECT
-                DATABASE() AS DatabaseName,
-                VERSION() AS ServerVersion,
-                @@port AS Port;
-            """
-        );
+        await connection.QuerySingleAsync<int>("SELECT 1");
 
         return Ok(new
         {
-            status = "Conexão com MySQL realizada com sucesso!",
-            database = result.DatabaseName,
-            version = result.ServerVersion,
-            port = result.Port
+            status = "Conexão com banco de dados realizada com sucesso!"
         });
-    }
-
-    private sealed class DatabaseInfo
-    {
-        public string DatabaseName { get; set; } = string.Empty;
-        public string ServerVersion { get; set; } = string.Empty;
-        public int Port { get; set; }
     }
 }
