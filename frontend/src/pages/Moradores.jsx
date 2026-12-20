@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Users, Search, RefreshCw, CheckCircle2, AlertCircle, Pencil, UserX, X } from 'lucide-react'
 import { apiRequest } from '../services/api'
+import { useConfirmDialog } from '../components/ConfirmDialog'
 
 export default function Moradores() {
+  const { confirmar, dialog } = useConfirmDialog()
   const [moradores, setMoradores] = useState([])
   const [unidades, setUnidades] = useState([])
   const [busca, setBusca] = useState('')
@@ -43,7 +45,7 @@ export default function Moradores() {
   }
 
   async function desativar(m) {
-    if (!window.confirm(`Desativar a conta de ${m.nome}? O histórico será preservado e o morador não poderá mais entrar.`)) return
+    if (!await confirmar(`Desativar a conta de ${m.nome}? O histórico será preservado e o morador não poderá mais entrar.`)) return
     setErro(''); setSucesso('')
     try {
       const result = await apiRequest(`/moradores/${m.id}/desativar`, { method: 'PATCH' })
@@ -57,6 +59,7 @@ export default function Moradores() {
   const unidadesEditaveis = unidades.filter(u => u.ativa || Number(u.id) === Number(formulario.unidadeId))
 
   return <div className="residents-page">
+    {dialog}
     <div className="residents-heading"><div><h2>Moradores do condomínio</h2><p>Consulte e gerencie os moradores vinculados às unidades.</p></div></div>
     {sucesso && <div className="residents-alert residents-alert-success"><CheckCircle2 size={18}/>{sucesso}<button onClick={() => setSucesso('')} aria-label="Fechar"><X size={16}/></button></div>}
     {erro && !editando && <div className="residents-alert residents-alert-error"><AlertCircle size={18}/>{erro}<button onClick={() => setErro('')} aria-label="Fechar"><X size={16}/></button></div>}

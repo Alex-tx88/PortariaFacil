@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { apiRequest } from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import { useConfirmDialog } from '../components/ConfirmDialog'
 
 const formularioInicial = {
   titulo: '',
@@ -34,6 +35,7 @@ function formatarData(data) {
 }
 
 export default function Avisos() {
+  const { confirmar, dialog } = useConfirmDialog()
   const { usuario } = useAuth()
   const ehSindico = usuario?.perfil === 'PortariaSindico'
   const podePublicar = ehSindico || ['Portaria', 'Funcionario'].includes(usuario?.perfil)
@@ -147,11 +149,11 @@ export default function Avisos() {
   }
 
   async function desativarAviso(aviso) {
-    const confirmar = window.confirm(
+    const confirmado = await confirmar(
       `Deseja realmente desativar o aviso "${aviso.titulo}"?`,
     )
 
-    if (!confirmar) return
+    if (!confirmado) return
 
     setErro('')
     setSucesso('')
@@ -179,6 +181,7 @@ export default function Avisos() {
 
   return (
     <div className="notices-page">
+      {dialog}
       <div className="notices-heading">
         <div>
           <h2>Avisos do condomínio</h2>

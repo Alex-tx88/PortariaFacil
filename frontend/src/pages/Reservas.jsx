@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { apiRequest } from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import { useConfirmDialog } from '../components/ConfirmDialog'
 
 function formatarData(data) {
   if (!data) return '—'
@@ -42,6 +43,7 @@ const espacoInicial = {
 }
 
 export default function Reservas() {
+  const { confirmar, dialog } = useConfirmDialog()
   const { usuario } = useAuth()
   const ehSindico = usuario?.perfil === 'PortariaSindico'
 
@@ -356,10 +358,10 @@ export default function Reservas() {
   }
 
   async function cancelarReserva(id) {
-    const confirmar = window.confirm(
+    const confirmado = await confirmar(
       'Deseja realmente cancelar esta reserva?',
     )
-    if (!confirmar) return
+    if (!confirmado) return
 
     setErro('')
     setSucesso('')
@@ -375,6 +377,7 @@ export default function Reservas() {
 
   return (
     <section className="reservations-page">
+      {dialog}
       <div className="reservations-header">
         <div>
           <span className="reservations-eyebrow">ÁREAS E ESPAÇOS COMUNS</span>

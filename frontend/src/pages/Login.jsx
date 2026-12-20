@@ -228,7 +228,7 @@ export default function Login() {
         </div>
       </section>
 
-      <section className="login-panel">
+      <section className={`login-panel ${modo === 'recuperacao' ? 'recovery-panel' : ''}`}>
         <div className={modo === 'privacidade' ? 'login-card login-card-policy' : 'login-card'}>
           <span className="eyebrow">
             {modo === 'login'
@@ -313,17 +313,6 @@ export default function Login() {
                 Esqueci minha senha
               </button>
 
-              <p className="lgpd-login-notice">
-                Ao utilizar o PortariaFácil, consulte nossa{' '}
-                <button
-                  type="button"
-                  className="lgpd-inline-link"
-                  onClick={abrirPrivacidade}
-                >
-                  Política de Privacidade
-                </button>.
-              </p>
-
               {erro && (
                 <div className="login-error" role="alert">
                   {erro}
@@ -343,62 +332,83 @@ export default function Login() {
               >
                 {carregando ? 'Entrando...' : 'Entrar na plataforma'}
               </button>
+
+              <p className="lgpd-login-notice">
+                Ao utilizar o PortariaFácil, consulte nossa{' '}
+                <button
+                  type="button"
+                  className="lgpd-inline-link"
+                  onClick={abrirPrivacidade}
+                >
+                  Política de Privacidade
+                </button>.
+              </p>
             </form>
           )}
 
           {modo === 'cadastro' && (
-            <form onSubmit={handleCadastro}>
-              <label htmlFor="cad-nome">Nome completo</label>
+            <form className="signup-form" onSubmit={handleCadastro}>
+              <div className="signup-field">
+                <label htmlFor="cad-nome">Nome completo *</label>
 
-              <input
-                id="cad-nome"
-                value={cadastro.nome}
-                onChange={(e) =>
-                  setCadastro({ ...cadastro, nome: e.target.value })
-                }
-                minLength={3}
-                maxLength={120}
-                required
-              />
+                <input
+                  id="cad-nome"
+                  value={cadastro.nome}
+                  onChange={(e) =>
+                    setCadastro({ ...cadastro, nome: e.target.value })
+                  }
+                  minLength={3}
+                  maxLength={120}
+                  required
+                />
+              </div>
 
-              <label htmlFor="cad-email">E-mail</label>
+              <div className="signup-field">
+                <label htmlFor="cad-email">E-mail *</label>
 
-              <input
-                id="cad-email"
-                type="email"
-                value={cadastro.email}
-                onChange={(e) =>
-                  setCadastro({ ...cadastro, email: e.target.value })
-                }
-                maxLength={150}
-                required
-              />
+                <input
+                  id="cad-email"
+                  type="email"
+                  value={cadastro.email}
+                  onChange={(e) =>
+                    setCadastro({ ...cadastro, email: e.target.value })
+                  }
+                  maxLength={150}
+                  required
+                />
+              </div>
 
-              <label htmlFor="cad-telefone">Telefone (opcional)</label>
+              <div className="signup-field">
+                <label htmlFor="cad-telefone">Telefone (opcional)</label>
 
-              <input
-                id="cad-telefone"
-                value={cadastro.telefone}
-                onChange={(e) =>
-                  setCadastro({ ...cadastro, telefone: e.target.value })
-                }
-                maxLength={20}
-              />
+                <input
+                  id="cad-telefone"
+                  value={cadastro.telefone}
+                  onChange={(e) =>
+                    setCadastro({ ...cadastro, telefone: e.target.value })
+                  }
+                  maxLength={20}
+                />
+              </div>
 
-              <label htmlFor="cad-perfil">Tipo de acesso</label>
-              <select id="cad-perfil" value={cadastro.perfil} onChange={(e) => setCadastro({ ...cadastro, perfil: e.target.value, unidadeId: e.target.value === 'Morador' ? cadastro.unidadeId : '', codigoAcesso: '' })}>
-                <option value="Morador">Morador</option>
-                <option value="Funcionario">Funcionário da portaria</option>
-                <option value="Sindico">Síndico (primeiro acesso)</option>
-              </select>
+              <div className="signup-field">
+                <label htmlFor="cad-perfil">Tipo de acesso *</label>
+                <select id="cad-perfil" value={cadastro.perfil} onChange={(e) => setCadastro({ ...cadastro, perfil: e.target.value, unidadeId: e.target.value === 'Morador' ? cadastro.unidadeId : '', codigoAcesso: '' })}>
+                  <option value="Morador">Morador</option>
+                  <option value="Funcionario">Funcionário da portaria</option>
+                  <option value="Sindico">Síndico (primeiro acesso)</option>
+                </select>
+              </div>
               {cadastro.perfil === 'Sindico' && <>
-                <label htmlFor="cad-codigo">Código de configuração inicial</label>
-                <input id="cad-codigo" type="password" autoComplete="off" value={cadastro.codigoAcesso} onChange={(e) => setCadastro({ ...cadastro, codigoAcesso: e.target.value })} required />
-                <p className="login-description">O primeiro acesso de síndico exige o código bootstrap configurado pelo administrador do sistema.</p>
+                <div className="signup-field signup-field-wide">
+                  <label htmlFor="cad-codigo">Código de configuração inicial *</label>
+                  <input id="cad-codigo" type="password" autoComplete="off" value={cadastro.codigoAcesso} onChange={(e) => setCadastro({ ...cadastro, codigoAcesso: e.target.value })} required />
+                  <p className="login-description">O primeiro acesso de síndico exige o código bootstrap configurado pelo administrador do sistema.</p>
+                </div>
               </>}
 
               {cadastro.perfil === 'Morador' && (
-                <>
+                <div className="signup-field">
                   <label htmlFor="cad-unidade">Unidade *</label>
                   <select
                     id="cad-unidade"
@@ -419,34 +429,36 @@ export default function Login() {
                   {!carregandoUnidades && unidadesCadastro.length === 0 && (
                     <p className="login-description">Não há unidades ativas disponíveis para cadastro.</p>
                   )}
-                </>
+                </div>
               )}
 
-              <label htmlFor="cad-senha">
-                Senha (mínimo 8 caracteres)
-              </label>
+              <div className="signup-field">
+                <label htmlFor="cad-senha">
+                  Senha * (mínimo 8 caracteres)
+                </label>
 
-              <div className="password-field">
-                <input
-                  id="cad-senha"
-                  type={mostrarSenha ? 'text' : 'password'}
-                  value={cadastro.senha}
-                  onChange={(e) =>
-                    setCadastro({ ...cadastro, senha: e.target.value })
-                  }
-                  minLength={8}
-                  autoComplete="new-password"
-                  required
-                />
+                <div className="password-field">
+                  <input
+                    id="cad-senha"
+                    type={mostrarSenha ? 'text' : 'password'}
+                    value={cadastro.senha}
+                    onChange={(e) =>
+                      setCadastro({ ...cadastro, senha: e.target.value })
+                    }
+                    minLength={8}
+                    autoComplete="new-password"
+                    required
+                  />
 
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setMostrarSenha(!mostrarSenha)}
-                  aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                >
-                  {mostrarSenha ? <EyeOff size={19} /> : <Eye size={19} />}
-                </button>
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setMostrarSenha(!mostrarSenha)}
+                    aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                  >
+                    {mostrarSenha ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
               </div>
 
               <div className="lgpd-accept">
@@ -492,12 +504,13 @@ export default function Login() {
           )}
 
           {modo === 'recuperacao' && (
-            <form onSubmit={recuperarSenha}>
+            <form className="recovery-form" onSubmit={recuperarSenha}>
               <label htmlFor="rec-email">E-mail cadastrado</label>
 
               <input
                 id="rec-email"
                 type="email"
+                placeholder="seu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
@@ -529,13 +542,13 @@ export default function Login() {
                 className="login-link-button"
                 onClick={abrirLogin}
               >
-                Voltar para o login
+                ← Voltar para o login
               </button>
             </form>
           )}
 
           {modo === 'redefinir' && (
-            <form onSubmit={redefinirSenha}>
+            <form className="reset-password-form" onSubmit={redefinirSenha}>
               <label htmlFor="nova-senha">
                 Nova senha (mínimo 8 caracteres)
               </label>
@@ -588,7 +601,7 @@ export default function Login() {
             </form>
           )}
 
-          {modo !== 'login' && modo !== 'privacidade' ? (
+          {modo === 'recuperacao' ? null : modo !== 'login' && modo !== 'privacidade' ? (
             <p className="login-help">
               Já possui uma conta?{' '}
               <button

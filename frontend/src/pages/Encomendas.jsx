@@ -38,6 +38,8 @@ export default function Encomendas() {
   const [encomendas, setEncomendas] = useState([])
   const [unidades, setUnidades] = useState([])
   const [moradores, setMoradores] = useState([])
+  const [carregandoMoradores, setCarregandoMoradores] = useState(false)
+  const [erroMoradores, setErroMoradores] = useState('')
   const [busca, setBusca] = useState('')
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
@@ -59,16 +61,30 @@ export default function Encomendas() {
       setEncomendas(Array.isArray(dados) ? dados : [])
 
       if (ehOperador) {
-        const [listaUnidades, listaMoradores] = await Promise.all([
+        setCarregandoMoradores(true)
+        setErroMoradores('')
+        const [resultadoUnidades, resultadoMoradores] = await Promise.allSettled([
           apiRequest('/unidades'),
           apiRequest('/moradores/ativos'),
         ])
-        setUnidades(Array.isArray(listaUnidades) ? listaUnidades : [])
-        setMoradores(Array.isArray(listaMoradores) ? listaMoradores : [])
+
+        if (resultadoUnidades.status === 'fulfilled') {
+          setUnidades(Array.isArray(resultadoUnidades.value) ? resultadoUnidades.value : [])
+        } else {
+          setErro(resultadoUnidades.reason?.message || 'Não foi possível carregar as unidades.')
+        }
+
+        if (resultadoMoradores.status === 'fulfilled') {
+          setMoradores(Array.isArray(resultadoMoradores.value) ? resultadoMoradores.value : [])
+        } else {
+          setMoradores([])
+          setErroMoradores(resultadoMoradores.reason?.message || 'Não foi possível carregar os moradores. Tente novamente.')
+        }
       }
     } catch (error) {
       setErro(error.message)
     } finally {
+      setCarregandoMoradores(false)
       setCarregando(false)
     }
   }
@@ -78,9 +94,7 @@ export default function Encomendas() {
   }, [])
 
   const moradoresDaUnidade = moradores.filter(
-    (morador) =>
-      Number(morador.unidadeId) === Number(cadastro.unidadeId) &&
-      morador.ativo,
+    (morador) => Number(morador.unidadeId) === Number(cadastro.unidadeId),
   )
 
   function abrirCadastro() {
@@ -414,9 +428,11 @@ export default function Encomendas() {
                   value={cadastro.destinatarioId}
                   onChange={(event) => setCadastro({ ...cadastro, destinatarioId: event.target.value })}
                   required
-                  disabled={!cadastro.unidadeId}
+                  disabled={!cadastro.unidadeId || carregandoMoradores || Boolean(erroMoradores)}
                 >
-                  <option value="">Selecione o morador</option>
+                  <option value="">
+                    {carregandoMoradores ? 'Carregando moradores...' : 'Selecione o morador'}
+                  </option>
                   {moradoresDaUnidade.map((m) => (
                     <option key={m.id} value={m.id}>{m.nome}</option>
                   ))}
@@ -461,7 +477,15 @@ export default function Encomendas() {
                   <p className="packages-hint">Cadastre uma unidade ativa antes de registrar encomendas.</p>
                 )}
 
-                {cadastro.unidadeId && moradoresDaUnidade.length === 0 && (
+                {cadastro.unidadeId && erroMoradores && (
+                  <p className="packages-hint packages-hint-error" role="alert">{erroMoradores}</p>
+                )}
+
+                {cadastro.unidadeId && !erroMoradores && carregandoMoradores && (
+                  <p className="packages-hint" role="status">Carregando moradores da unidade...</p>
+                )}
+
+                {cadastro.unidadeId && !erroMoradores && !carregandoMoradores && moradoresDaUnidade.length === 0 && (
                   <p className="packages-hint">Não há moradores ativos cadastrados nesta unidade.</p>
                 )}
 
@@ -471,7 +495,7 @@ export default function Encomendas() {
                   <button type="button" className="packages-secondary" onClick={fecharModal}>Cancelar</button>
                   <button
                     className="packages-primary"
-                    disabled={salvando || unidades.filter((u) => u.ativa).length === 0 || moradoresDaUnidade.length === 0}
+                    disabled={salvando || carregandoMoradores || Boolean(erroMoradores) || unidades.filter((u) => u.ativa).length === 0 || moradoresDaUnidade.length === 0}
                   >
                     {salvando ? 'Cadastrando...' : 'Cadastrar encomenda'}
                   </button>

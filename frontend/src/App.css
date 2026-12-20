@@ -3,12 +3,13 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
+  align-items: stretch;
 }
 
 .login-brand {
   background: #173b35;
   color: white;
-  padding: 70px 12%;
+  padding: clamp(28px, 6vh, 70px) clamp(28px, 8vw, 12%);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -40,7 +41,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 85px;
+  margin-top: clamp(22px, 5vh, 60px);
   color: #d1e2dc;
   font-size: 14px;
 }
@@ -48,14 +49,14 @@
 .login-panel {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
-  padding: 40px 24px;
+  padding: clamp(18px, 3vh, 32px) 24px;
 }
 
 .login-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 470px;
 }
 
 .eyebrow {
@@ -73,7 +74,7 @@
 
 .login-description {
   color: #718078;
-  margin-bottom: 34px;
+  margin: 8px 0 22px;
 }
 
 .login-card form {
@@ -84,18 +85,18 @@
 .login-card label {
   font-weight: 600;
   font-size: 14px;
-  margin: 0 0 9px;
+  margin: 0 0 6px;
 }
 
 .login-card input {
   width: 100%;
-  height: 50px;
+  height: 46px;
   border: 1px solid #dce3de;
   border-radius: 9px;
   padding: 0 14px;
   background: white;
   outline: none;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
 
 .login-card input:focus {
@@ -155,11 +156,11 @@
   color: #829087;
   font-size: 13px;
   line-height: 1.6;
-  margin-top: 28px;
+  margin-top: 16px;
 }
 
 .login-copyright {
-  margin-top: 55px;
+  margin-top: 18px;
   color: #9aa49e;
   font-size: 12px;
 }
@@ -182,7 +183,7 @@
   }
 
   .login-brand {
-    padding: 35px 28px;
+    padding: 26px 24px;
   }
 
   .login-brand h1 {
@@ -194,12 +195,487 @@
   }
 
   .login-panel {
-    padding: 50px 25px;
+    padding: 28px 20px;
   }
 
   .login-copyright {
-    margin-top: 35px;
+    margin-top: 20px;
   }
+}
+
+/* Cadastro: duas colunas em telas largas e fluxo natural em alturas menores. */
+.signup-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 2px;
+}
+
+.signup-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.signup-field-wide,
+.signup-form .lgpd-accept,
+.signup-form .login-error,
+.signup-form .login-submit {
+  grid-column: 1 / -1;
+}
+
+.signup-field .login-description {
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+
+.login-panel:has(.signup-form) {
+  justify-content: flex-start;
+}
+
+.login-card:has(.signup-form) {
+  max-width: 600px;
+}
+
+.login-card:has(.signup-form) > .login-description {
+  margin-bottom: 14px;
+}
+
+.login-link-button {
+  color: #1e594b;
+  border-radius: 4px;
+  padding: 2px 0;
+}
+
+.login-link-button:hover,
+.login-link-button:active {
+  color: #174438;
+}
+
+.login-link-button:focus-visible,
+.lgpd-inline-link:focus-visible {
+  outline: 2px solid #39836e;
+  outline-offset: 3px;
+}
+
+.login-card form > .login-link-button {
+  align-self: flex-end;
+  margin: -7px 0 10px;
+}
+
+/* Sobrescreve as regras legadas do link de retorno nos dois fluxos de senha. */
+.login-card form.recovery-form > .login-link-button,
+.login-card form.reset-password-form > .login-link-button {
+  align-self: flex-start;
+  margin: 22px 0 0;
+  padding: 2px 0;
+}
+
+.reset-password-form > .login-link-button {
+  align-self: flex-start;
+  margin: 20px 0 0;
+  padding: 2px 0;
+}
+
+/* Recuperação de senha */
+@media (min-width: 761px) {
+  .login-page { grid-template-columns: 40% 60%; }
+}
+.recovery-panel {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 28px 58px;
+}
+.recovery-panel .login-card { max-width: 420px; }
+.recovery-panel .login-card h2 { margin-top: 12px; }
+.recovery-panel .login-description { margin: 8px 0 24px; line-height: 1.6; }
+.recovery-form label { margin-bottom: 7px; }
+.recovery-form input { height: 46px; margin-bottom: 0; }
+.recovery-form .login-submit { height: 46px; margin-top: 17px; }
+.recovery-form > .login-link-button {
+  align-self: flex-start;
+  margin: 19px 0 0;
+  padding: 2px 0;
+  color: #1e594b;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.recovery-form > .login-link-button:hover { color: #174438; text-decoration: underline; }
+.recovery-panel .login-help { display: none; }
+.recovery-panel .login-copyright {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  left: 24px;
+  margin: 0;
+  color: #98a39d;
+  font-size: 12px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .recovery-panel { min-height: 58vh; min-height: 58dvh; padding: 36px 20px 64px; }
+  .recovery-panel .login-card { max-width: 420px; }
+  .recovery-panel .login-copyright { bottom: 18px; }
+}
+
+/* Sistema visual comum para módulos e controles. */
+:root {
+  --ui-green: #1e594b;
+  --ui-green-hover: #174438;
+  --ui-ink: #24332f;
+  --ui-muted: #718078;
+  --ui-border: #dce3de;
+  --ui-surface: #fff;
+  --ui-canvas: #f5f7f5;
+  --ui-radius: 10px;
+  --ui-shadow: 0 2px 8px rgb(28 71 51 / 4%);
+}
+
+.app-shell { background: var(--ui-canvas); }
+.app-header { height: 72px; padding-inline: clamp(18px, 3vw, 38px); }
+.app-content { max-width: 1540px; padding-top: 26px; }
+.header-title > span { display: none; }
+.header-title h1 { margin: 0; font-size: 18px; }
+.sidebar-link { position: relative; }
+.sidebar-link-active { background: #ffffff20; box-shadow: inset 3px 0 #a8d6bd; }
+.sidebar-link-active svg { color: #b8e0ce; }
+.sidebar-link:focus-visible { outline: 2px solid #b8e0ce; outline-offset: 1px; }
+
+.units-heading h2, .residents-heading h2, .notices-heading h2,
+.packages-heading h2, .visitors-header h1, .reservations-header h1,
+.auditoria-page .page-header h1 {
+  color: var(--ui-ink);
+  font: 700 22px/1.3 'Manrope', sans-serif;
+  letter-spacing: -.02em;
+}
+.units-heading p, .residents-heading p, .notices-heading p,
+.packages-heading p, .visitors-header p, .reservations-header p,
+.auditoria-page .page-header p { color: var(--ui-muted); line-height: 1.55; }
+
+.units-table-toolbar, .residents-toolbar, .notices-toolbar,
+.packages-toolbar, .visitors-toolbar, .reservations-toolbar,
+.auditoria-filtros {
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+}
+.units-table, .residents-table, .visitors-table,
+.reservations-table, .auditoria-tabela { font-size: 13px; }
+.units-table th, .residents-table th, .visitors-table th,
+.reservations-table th, .auditoria-tabela th {
+  color: #66766e;
+  background: #f7f9f7;
+  font-size: 11px;
+  letter-spacing: .025em;
+}
+.units-table td, .residents-table td, .visitors-table td,
+.reservations-table td, .auditoria-tabela td { color: #35433d; }
+.auditoria-refresh, .auditoria-btn-secundario { border-color: var(--ui-border); border-radius: var(--ui-radius); }
+.auditoria-btn-principal { background: var(--ui-green); border-color: var(--ui-green); border-radius: var(--ui-radius); }
+.auditoria-btn-principal:hover { background: var(--ui-green-hover); }
+.auditoria-filtros-campos input:focus, .auditoria-filtros-campos select:focus { border-color: #39836e; box-shadow: 0 0 0 3px #39836e20; }
+
+.app-content input:not([type='checkbox']):not([type='radio']),
+.app-content select, .app-content textarea {
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.app-content input:not([type='checkbox']):not([type='radio']):focus,
+.app-content select:focus, .app-content textarea:focus {
+  border-color: #39836e;
+  box-shadow: 0 0 0 3px #39836e20;
+}
+.app-content button:not(.sidebar-logout) { transition: background-color .16s ease, border-color .16s ease, color .16s ease; }
+
+.ui-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(20 34 28 / 48%);
+  backdrop-filter: blur(2px);
+}
+.ui-dialog {
+  display: flex;
+  gap: 15px;
+  width: min(100%, 440px);
+  padding: 24px;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--ui-surface);
+  box-shadow: 0 18px 50px rgb(15 35 25 / 18%);
+}
+.ui-dialog-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #fff4dc;
+  color: #a66b0a;
+}
+.ui-dialog-content { flex: 1; min-width: 0; }
+.ui-dialog h2 { margin: 1px 0 7px; color: var(--ui-ink); font: 700 17px 'Manrope', sans-serif; }
+.ui-dialog p { margin: 0; color: var(--ui-muted); font-size: 14px; line-height: 1.55; }
+.ui-dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
+.ui-dialog-actions button { min-height: 40px; padding: 0 15px; border: 1px solid var(--ui-border); border-radius: 9px; font-weight: 600; }
+.ui-dialog-cancel { background: #fff; color: #526159; }
+.ui-dialog-confirm { border-color: var(--ui-green) !important; background: var(--ui-green); color: white; }
+.ui-dialog-confirm:hover { background: var(--ui-green-hover); }
+
+@media (max-width: 760px) {
+  .app-content { padding-top: 20px; }
+  .units-heading h2, .residents-heading h2, .notices-heading h2,
+  .packages-heading h2, .visitors-header h1, .reservations-header h1,
+  .auditoria-page .page-header h1 { font-size: 20px; }
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+/* Sidebar compacta: navegação rola apenas se faltar altura; perfil fica fixo. */
+.app-sidebar {
+  height: 100vh;
+  height: 100dvh;
+  padding: 17px 16px 12px;
+  overflow: visible;
+}
+
+.sidebar-brand {
+  flex: 0 0 auto;
+  padding: 0 8px 18px;
+}
+
+.sidebar-section-label {
+  flex: 0 0 auto;
+  padding: 16px 10px 8px;
+}
+
+.app-sidebar .sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #6f9987 transparent;
+}
+
+.app-sidebar .sidebar-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.app-sidebar .sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-sidebar .sidebar-nav::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #6f9987;
+}
+
+.app-sidebar .sidebar-nav::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.app-sidebar .sidebar-link {
+  flex: 0 0 42px;
+  min-height: 42px;
+  gap: 11px;
+  padding-inline: 11px;
+}
+
+.app-sidebar .sidebar-bottom {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.app-sidebar .sidebar-user {
+  gap: 9px;
+  padding: 5px 4px 7px;
+}
+
+.app-sidebar .sidebar-logout {
+  min-height: 40px;
+}
+
+.login-card .lgpd-login-notice {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.header-user-text {
+  display: none;
+}
+
+.sidebar-nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sidebar-bottom {
+  flex: 0 0 auto;
+}
+
+.welcome-banner {
+  min-height: 175px;
+  padding: 28px 34px;
+}
+
+.dashboard,
+.dashboard-section {
+  gap: 22px;
+}
+
+.app-content {
+  padding-top: 26px;
+}
+
+@media (max-width: 760px) {
+  .signup-form {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .signup-field-wide,
+  .signup-form .lgpd-accept,
+  .signup-form .login-error,
+  .signup-form .login-submit {
+    grid-column: auto;
+  }
+
+  .login-panel:has(.signup-form) {
+    padding-block: 24px;
+  }
+}
+
+@media (max-height: 820px) and (min-width: 761px) {
+  .login-panel:has(.signup-form) {
+    padding-block: 16px;
+  }
+
+  .login-brand {
+    padding-block: 24px;
+  }
+
+  .brand-footer {
+    margin-top: 22px;
+  }
+
+  .login-copyright {
+    margin-top: 12px;
+  }
+}
+
+/* Ajustes finais após as regras específicas dos módulos. */
+.login-card form.signup-form {
+  display: grid;
+}
+
+.signup-field > input,
+.signup-field > select {
+  margin: 0 0 10px;
+}
+
+.signup-field > select {
+  min-height: 46px;
+}
+
+.app-sidebar {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-sidebar .sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.app-sidebar .sidebar-bottom {
+  flex: 0 0 auto;
+}
+
+.app-content {
+  padding-top: 26px;
+}
+
+.dashboard {
+  gap: 22px;
+}
+
+.dashboard-section {
+  gap: 14px;
+}
+
+.welcome-banner {
+  min-height: 175px;
+  padding: 28px 34px;
+}
+
+@media (max-width: 760px) {
+  .login-card form.signup-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 820px) {
+  .app-content {
+    padding-top: 20px;
+  }
+
+  .dashboard {
+    gap: 18px;
+  }
+
+  .welcome-banner {
+    min-height: 155px;
+    padding-block: 22px;
+  }
+}
+
+.login-link-button {
+  width: auto;
+  min-height: 0;
+  color: #1e594b;
+  border: 0;
+  border-radius: 4px;
+  padding: 2px 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-link-button:hover,
+.login-link-button:active {
+  color: #174438;
+  text-decoration: underline;
+}
+
+.login-link-button:focus-visible,
+.lgpd-inline-link:focus-visible {
+  outline: 2px solid #39836e;
+  outline-offset: 3px;
+}
+
+.login-card form > .login-link-button {
+  align-self: flex-end;
+  margin: -7px 0 10px;
 }
 
 /* PAINEL PRINCIPAL */
@@ -3176,6 +3652,280 @@
   }
 }
 
+/* Refinos gerais para telas intermediárias, formulários, tabelas e diálogos. */
+.app-content,
+.app-content > *,
+.login-panel,
+.login-card {
+  min-width: 0;
+}
+
+.app-sidebar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sidebar-nav {
+  min-height: 0;
+}
+
+.units-table-wrapper,
+.residents-table-wrapper,
+.visitors-table-wrapper,
+.reservations-table-wrapper,
+.auditoria-tabela-scroll {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.units-table,
+.residents-table,
+.visitors-table,
+.reservations-table,
+.auditoria-tabela {
+  min-width: 640px;
+}
+
+.units-modal-overlay,
+.residents-modal-overlay,
+.notices-modal-overlay,
+.packages-overlay,
+.visitors-modal-overlay,
+.reservation-modal-overlay {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.units-modal,
+.residents-modal,
+.notices-modal,
+.packages-modal,
+.visitors-modal,
+.reservation-modal {
+  min-width: 0;
+  max-width: min(100%, 540px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+@media (max-width: 900px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .app-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-close {
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: white;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    display: block;
+    border: 0;
+    background: #101d18a6;
+  }
+
+  .app-main {
+    margin-left: 0;
+  }
+
+  .mobile-menu-button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border: 0;
+    border-radius: 8px;
+    background: #edf4ef;
+    color: #245b45;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    min-height: 68px;
+    height: auto;
+    padding: 10px 14px;
+  }
+
+  .app-content {
+    padding: 20px 14px 30px;
+  }
+
+  .units-heading,
+  .residents-heading,
+  .notices-heading,
+  .packages-heading,
+  .visitors-header,
+  .reservations-header,
+  .auditoria-page .page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .units-primary-button,
+  .residents-primary-button,
+  .notices-primary-button,
+  .packages-primary,
+  .visitors-primary-button,
+  .reservations-primary,
+  .auditoria-btn-principal {
+    max-width: 100%;
+  }
+
+  .units-table-toolbar,
+  .residents-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .units-toolbar-actions,
+  .residents-toolbar-actions,
+  .visitors-header-actions,
+  .reservations-header-actions {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .units-toolbar-actions > *,
+  .residents-toolbar-actions > *,
+  .visitors-header-actions > *,
+  .reservations-header-actions > * {
+    min-width: 0;
+  }
+
+  .units-search,
+  .residents-search,
+  .visitors-search,
+  .reservations-search {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .units-stats,
+  .residents-stats,
+  .packages-stats,
+  .visitors-stats,
+  .reservations-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .units-stat-card,
+  .residents-stat-card {
+    min-width: 0;
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .units-stat-icon,
+  .residents-stat-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+
+  .units-modal-overlay,
+  .residents-modal-overlay,
+  .notices-modal-overlay,
+  .packages-overlay,
+  .visitors-modal-overlay,
+  .reservation-modal-overlay {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .units-modal,
+  .residents-modal,
+  .notices-modal,
+  .packages-modal,
+  .visitors-modal,
+  .reservation-modal {
+    width: 100%;
+    padding: 18px;
+  }
+
+  .reservation-modal-actions,
+  .visitors-modal-actions,
+  .units-modal-actions,
+  .residents-modal-actions,
+  .notices-modal-actions,
+  .packages-modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .packages-modal-actions > *,
+  .notices-modal-actions > *,
+  .units-modal-actions > *,
+  .residents-modal-actions > * {
+    flex: 1 1 auto;
+  }
+
+  .app-header .header-title {
+    min-width: 0;
+  }
+
+  .header-title h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-header {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .header-title span {
+    letter-spacing: 1px;
+  }
+
+  .header-avatar {
+    width: 33px;
+    height: 33px;
+  }
+
+  .app-content {
+    padding-inline: 11px;
+  }
+
+  .units-stats,
+  .residents-stats,
+  .packages-stats,
+  .visitors-stats,
+  .reservations-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 
 /* RESERVAS */
 .reservations-page {
@@ -4423,4 +5173,34 @@
     padding: 26px 20px;
     border-radius: 12px;
   }
+}
+
+.login-link-button {
+  width: auto;
+  min-height: 0;
+  color: #1e594b;
+  border: 0;
+  border-radius: 4px;
+  padding: 2px 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-link-button:hover,
+.login-link-button:active {
+  color: #174438;
+  text-decoration: underline;
+}
+
+.login-link-button:focus-visible,
+.lgpd-inline-link:focus-visible {
+  outline: 2px solid #39836e;
+  outline-offset: 3px;
+}
+
+.login-card form > .login-link-button {
+  align-self: flex-end;
+  margin: -7px 0 10px;
 }
